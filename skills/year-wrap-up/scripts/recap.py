@@ -16,6 +16,7 @@
 """
 import argparse
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -32,7 +33,7 @@ from styles import STYLES
 SIZE = {"tall": (1080, 1920), "wide": (1920, 1080)}
 LISTS = ("photos", "strips", "scenes", "calm", "pops")
 SINGLES = ("opening", "you", "table")
-WORDS = {"counter": ("title_word", "lines", "counter_text"), "wall": ("thanks",), "postcards": ("place",), "grid": ("tagline",), "fill": (), "frames": ("frames_text",),
+WORDS = {"counter": ("title_word", "lines", "counter_text"), "wall": ("thanks",), "postcards": ("place_lead", "place"), "grid": ("tagline",), "fill": (), "frames": ("frames_text",),
          "months": ("goodbye",), "everyday": (), "credits": ("film_title", "credits"), "scrapbook": ("scrap_title",)}
 NEEDS = {"counter": ("photos", "opening"), "wall": ("photos", "you"), "postcards": ("you", "strips", "scenes", "calm", "place")}
 
@@ -51,7 +52,7 @@ def load(path):
     p.setdefault("year", 2026)
     y = p["year"]
     for k, v in dict(title_word="MOMENT", lines=["The best one", "Yet..."], counter_text=f"Thank you {y}", thanks="THANK YOU", tagline="from my camera roll",
-                     frames_text=[str(y), "in frames"], goodbye=f"see you in {y + 1}", film_title=f"The end of {y}", scrap_title=str(y),
+                     frames_text=[str(y), "in frames"], place_lead="moving postcards from", goodbye=f"see you in {y + 1}", film_title=f"The end of {y}", scrap_title=str(y),
                      credits=[["Starring", "Me"], ["Thank you for watching", f"See you in {y + 1}"]]).items():
         p.setdefault(k, v)
     p.setdefault("shape", STYLES[style][1][0])
@@ -98,7 +99,8 @@ def check(p):
         stop.append(f"needs at least {least} scenes, has {len(p['scenes'])}")
     if p["_out"].suffix.lower() != ".mp4":
         stop.append("'out' must end in .mp4")
-    if p["_out"] in {Path(i["file"]) for _, i in everything(p)} | ({track(p)} if p.get("music") else set()):
+    mine = {Path(i["file"]) for _, i in everything(p)} | ({track(p)} if p.get("music") else set())
+    if mine & {p["_out"], p["_out"].with_suffix(".sheet.jpg"), p["_out"].with_suffix(".preview.jpg")}:
         stop.append("'out' is one of your own files. Give the video another name")
     if p.get("music") and not track(p).is_file():
         stop.append(f"music file not found: {track(p)}")
@@ -112,9 +114,10 @@ def check(p):
             continue
         if name.startswith("photos"):
             try:
-                date.fromisoformat(str(item.get("date"))[:10])
-            except ValueError:
-                stop.append(f"{name}: needs a real date like 2026-03-14: {f.name}")
+                if not re.fullmatch(r"\d{4}-\d\d-\d\d", str(item.get("date"))) or date.fromisoformat(item["date"]).year != p["year"]:
+                    raise ValueError
+            except (ValueError, TypeError):
+                stop.append(f"{name}: needs a real date in {p['year']}, like {p['year']}-03-14: {f.name}")
             if f in seen and p["style"] != "everyday":
                 note.append(f"{name} repeats {seen[f]}: {f.name}")
             seen[f] = name

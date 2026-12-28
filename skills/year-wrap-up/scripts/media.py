@@ -278,5 +278,8 @@ class Writer:
         if audio:
             cmd += ["-i", str(audio), "-map", "0:v", "-map", "1:a:0", "-c:a", "aac", "-b:a", "256k", "-af", f"apad,afade=t=out:st={max(0, seconds - 0.6)}:d=0.6", "-t", str(seconds)]
         subprocess.run(cmd + ["-c:v", "copy", "-movflags", "+faststart", str(done)], check=True)
-        shutil.move(done, self.out)
+        with tempfile.TemporaryDirectory(prefix=".wrap-up-", dir=self.out.parent) as beside:       # copy next to it first, then swap in one step
+            near = Path(beside) / "finished.mp4"
+            shutil.copyfile(done, near)
+            os.replace(near, self.out)
         self.dir.cleanup()

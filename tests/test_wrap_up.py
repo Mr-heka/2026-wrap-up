@@ -81,6 +81,8 @@ class WrapUp(unittest.TestCase):
         (self.roll / ".private").mkdir()
         picture(self.roll / ".private" / "a.jpg", datetime(2026, 5, 1), 90)
         picture(self.roll / "Screenshot 2026-05-01.jpg", datetime(2026, 5, 1), 91)
+        (self.roll / "Screenshots").mkdir()
+        picture(self.roll / "Screenshots" / "IMG_1.jpg", datetime(2026, 5, 1), 96)
         self.assertEqual(len(self.scan()), 48)
 
     def test_an_id_never_changes_hands(self):
@@ -114,18 +116,50 @@ class WrapUp(unittest.TestCase):
         for i in lib.items[::4]:
             i["people"], i["score"] = ["Sam"], 0.9
         lib.save()
-        plan, parts, _ = find.choose(lib, options(self.work, style="credits", count=12))
-        shown = {q for i in parts["photos"] for q in i["people"]}
+        real, lost = find.fetch, set()
+
+        def flaky(lib, items):                                  # one named person's pictures never download
+            real(lib, items)
+            lost.update(i["id"] for i in items if i["people"] == ["Not Shown"])
+            return [i for i in items if i["id"] in lost]
+        find.fetch = flaky
+        try:
+            plan = json.loads(self.draft("credits", count=12).read_text())
+        finally:
+            find.fetch = real
+        shown = {q for i in plan["photos"] for q in i["people"]}
         named = {q for _, who in plan["credits"] if isinstance(who, list) for q in who}
         self.assertEqual(named, shown)
+        self.assertEqual(shown, {"Sam"})
 
     def test_bad_plans_are_refused(self):
         self.scan()
         path = self.draft("frames")
         good = json.loads(path.read_text())
-        for change in (dict(out=good["photos"][0]["file"]), dict(music="nothing.mp3"), dict(photos=[{**good["photos"][0], "date": "2026-02-30"}] * 8), dict(photos=good["photos"][:2])):
+        for change in (dict(music="nothing.mp3"), dict(photos=[{**good["photos"][0], "date": "2026-02-30"}] * 8), dict(photos=good["photos"][:2])):
             path.write_text(json.dumps({**good, **change}))
             self.assertTrue(recap.check(recap.load(path))[0], change)
+
+    def test_never_writes_over_your_files(self):
+        self.scan()
+        path = self.draft("frames")
+        good = json.loads(path.read_text())
+        for own, out in (("clip.mp4", "clip.mp4"), ("holiday.sheet.jpg", "holiday.mp4"), ("holiday.preview.jpg", "holiday.mp4")):
+            first = dict(good["photos"][0], file=str(self.work / own))
+            (self.work / own).write_bytes(Path(good["photos"][0]["file"]).read_bytes())
+            path.write_text(json.dumps({**good, "out": out, "photos": [first, *good["photos"][1:]]}))
+            self.assertTrue(any("one of your own files" in s for s in recap.check(recap.load(path))[0]), own)
+
+    def test_an_old_plan_keeps_its_picture(self):
+        self.scan()
+        plan = json.loads(self.draft("frames").read_text())
+        first = plan["photos"][0]
+        copy = Path(first["file"])
+        before, src = copy.read_bytes(), next(i["local"] for i in find.Library(self.work).load().items if i["id"] == first["id"])
+        picture(Path(src), datetime.fromisoformat(first["date"] + "T09:00:00"), 95)
+        self.scan()
+        self.draft("frames")
+        self.assertEqual(copy.read_bytes(), before)
 
     def test_render_keeps_your_music_file(self):
         self.scan()

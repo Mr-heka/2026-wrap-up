@@ -89,8 +89,8 @@ def taken(f):
     return datetime.fromtimestamp(f.stat().st_mtime)
 
 
-def is_screenshot(f):
-    name = f.name.lower().replace("_", " ").replace("-", " ")
+def is_screenshot(f, inside=()):
+    name = " / ".join([*inside, f.name]).lower().replace("_", " ").replace("-", " ")
     if any(q in name for q in ("screenshot", "screen shot", "screen recording", "screenrecording", "rpreplay")):
         return True
     if f.suffix.lower() in PHOTO:                              # iPhone writes the word into the picture's notes
@@ -110,7 +110,7 @@ def from_folder(folder, year):
     for f in sorted(root.rglob("*")):
         ext = f.suffix.lower()
         inside = f.relative_to(root).parts
-        if not f.is_file() or any(q.startswith(".") for q in inside) or ext not in PHOTO | VIDEO or is_screenshot(f):
+        if not f.is_file() or any(q.startswith(".") for q in inside) or ext not in PHOTO | VIDEO or is_screenshot(f, inside):
             continue
         if ext in VIDEO and any(f.with_suffix(e).exists() for e in (".HEIC", ".heic", ".JPG", ".jpg")) and clip_info(f)["seconds"] < 4:
             continue                                                                        # the moving half of a Live Photo
@@ -136,17 +136,19 @@ class Library:
     def __init__(self, work):
         self.work = Path(work).expanduser().resolve()
         self.path = self.work / "library.json"
+        self.ids = {}                                           # every id ever given out, so none is used twice
 
     def load(self):
         if not self.path.is_file():
             raise SystemExit("Run the scan first: uv run find.py scan --year 2026")
         d = json.loads(self.path.read_text())
         self.year, self.items = d["year"], d["items"]
+        self.ids = d.get("ids") or {i["key"]: i["id"] for i in self.items}
         return self
 
     def save(self):
         self.work.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps(dict(year=self.year, items=self.items), indent=0))
+        self.path.write_text(json.dumps(dict(year=self.year, items=self.items, ids=self.ids), indent=0))
 
     def by_id(self, ids):
         m = {i["id"]: i for i in self.items}
@@ -172,17 +174,18 @@ def scan(a):
             fresh = {i["key"] for i in items}
             items += [i for i in lib.items if i["key"] not in fresh and i["date"][:4] == str(a.year)]
     items.sort(key=lambda i: i["date"])
-    used = {i["id"] for i in old.values()} | {f.stem for f in (lib.work / "media").glob("*")}       # an id never changes hands
+    used = set(lib.ids.values())
     for i in items:
         was = old.get(i["key"])
-        if was:
-            i["id"] = was["id"]
+        if i["key"] in lib.ids:
+            i["id"] = lib.ids[i["key"]]
         else:
             n = 6
             while i["key"][:n] in used:
                 n += 1
             i["id"] = i["key"][:n]
-        used.add(i["id"])
+            lib.ids[i["key"]] = i["id"]
+            used.add(i["id"])
         file = was.get("file") if was and was.get("stamp") == i.get("stamp") else None
         i["file"] = file if file and Path(file).is_file() else None
     lib.year, lib.items = a.year, items
@@ -262,6 +265,23 @@ def spread(items, n, shape):
     return sorted(out, key=lambda q: q["date"])
 
 
+def free(dest, name, ext):
+    """A name nobody is using. An older plan keeps the picture it was approved with."""
+    n, t = 1, dest / (name + ext)
+    while t.exists():
+        n += 1
+        t = dest / f"{name}-{n}{ext}"
+    return t
+
+
+def cast(plan, year):
+    """Credits for the people who really are in the video."""
+    names = Counter(q for i in plan["photos"] for q in i.get("people", []))
+    if names:
+        top = [k for k, _ in names.most_common(12)]
+        plan["credits"] = [["Starring", top[:3]]] + ([["Also featuring", top[3:]]] if top[3:] else []) + [["Thank you for watching", f"See you in {year + 1}"]]
+
+
 def fetch(lib, items):
     """Copy originals into the work folder. Anything that only lives in iCloud is downloaded by the Photos app."""
     dest = lib.work / "media"
@@ -272,7 +292,7 @@ def fetch(lib, items):
             continue
         i["file"] = None                                       # camera RAW files and the like come through Photos as a JPEG
         if i["local"] and Path(i["local"]).is_file():
-            t = dest / (i["id"] + Path(i["local"]).suffix.lower())
+            t = free(dest, i["id"], Path(i["local"]).suffix.lower())
             shutil.copy2(i["local"], t)
             i["file"] = str(t)
         elif i["source"] == "photos":
@@ -293,7 +313,7 @@ def fetch(lib, items):
             got = [f for f in box.iterdir() if f.suffix.lower() in PHOTO | VIDEO]
             got.sort(key=lambda f: ((f.suffix.lower() in VIDEO) != (i["kind"] == "video"), -f.stat().st_size))
             if got:
-                t = dest / (i["id"] + got[0].suffix.lower())
+                t = free(dest, i["id"], got[0].suffix.lower())
                 got[0].replace(t)
                 i["file"] = str(t)
             hold.cleanup()
@@ -365,6 +385,8 @@ def draft(a):
     for k, v in parts.items():
         v = [made[i["id"]] for i in v if i["id"] in made]
         plan[k] = (v[0] if v else None) if k in ("you", "opening") else v
+    if a.style == "credits":
+        cast(plan, lib.year)
     if a.style == "counter" and plan.get("opening") and is_video(plan["opening"]["file"]):       # leave enough clip for the whole opening
         plan["opening"]["start"] = round(max(0, min(plan["opening"]["start"], clip_info(plan["opening"]["file"])["seconds"] - 7.2)), 1)
     if a.style == "wall" and plan.get("you") and is_video(plan["you"]["file"]):
@@ -402,9 +424,6 @@ def choose(lib, a):
         parts["photos"] = spread(long if len(long) >= least else long + photos, n, shape)
     elif a.style == "credits":
         parts["photos"] = spread(long if len(long) >= n else long + photos, n, shape)
-        names = Counter(q for i in parts["photos"] for q in i["people"])
-        if names:
-            plan["credits"] = [["Starring", [k for k, _ in names.most_common(3)]]] + ([["Also featuring", [k for k, _ in names.most_common(12)[3:]]]] if len(names) > 3 else []) + [["Thank you for watching", f"See you in {lib.year + 1}"]]
     else:
         parts["photos"] = spread(photos, n, shape)
     if a.style == "counter":
