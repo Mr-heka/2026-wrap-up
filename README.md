@@ -4,6 +4,8 @@ Your year as a video, made from your own camera roll. You say who it's about. Cl
 
 ## Ten videos to choose from
 
+![Stills from the ten videos, made with stock photos](examples.jpg)
+
 | Video | What it is |
 |---|---|
 | **Counter** | "Thank you 2026": a photo every split second while a counter runs to day 365 |
@@ -37,6 +39,6 @@ The videos come out silent (except Everyday), so you can add the song inside Ins
 
 ## Credit
 
-Recap ideas inspired by @romariovisual, @tommyyoung11, @kaha.natives and @antarikshh on Instagram. The code is our own. Fonts are open source, see [fonts/CREDITS.md](skills/year-wrap-up/fonts/CREDITS.md).
+Recap ideas inspired by @romariovisual, @tommyyoung11, @kaha.natives and @antarikshh on Instagram. The code is our own. The example pictures use free stock photos from Unsplash. Fonts are open source, see [fonts/CREDITS.md](skills/year-wrap-up/fonts/CREDITS.md).
 
 Made by Selr AI.

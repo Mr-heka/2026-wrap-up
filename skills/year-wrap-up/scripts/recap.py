@@ -18,6 +18,8 @@ import argparse
 import json
 import subprocess
 import sys
+import tempfile
+from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -30,12 +32,19 @@ from styles import STYLES
 SIZE = {"tall": (1080, 1920), "wide": (1920, 1080)}
 LISTS = ("photos", "strips", "scenes", "calm", "pops")
 SINGLES = ("opening", "you", "table")
+WORDS = {"counter": ("title_word", "lines", "counter_text"), "wall": ("thanks",), "postcards": ("place",), "grid": ("tagline",), "fill": (), "frames": ("frames_text",),
+         "months": ("goodbye",), "everyday": (), "credits": ("film_title", "credits"), "scrapbook": ("scrap_title",)}
 NEEDS = {"counter": ("photos", "opening"), "wall": ("photos", "you"), "postcards": ("you", "strips", "scenes", "calm", "place")}
 
 
 def load(path):
     path = Path(path).expanduser().resolve()
-    p = json.loads(path.read_text())
+    if not path.is_file():
+        raise SystemExit(f"No plan at {path}. Make one with: uv run find.py draft --style counter")
+    try:
+        p = json.loads(path.read_text())
+    except ValueError as e:
+        raise SystemExit(f"The plan is not valid JSON: {e}")
     style = p.get("style")
     if style not in STYLES:
         raise SystemExit(f"Pick a style from: {', '.join(STYLES)}")
@@ -85,6 +94,14 @@ def check(p):
     elif p["shape"] not in shapes:
         stop.append(f"this style is made for: {' or '.join(shapes)}")
     seen = {}
+    if p["style"] == "postcards" and len(p["scenes"]) < least:
+        stop.append(f"needs at least {least} scenes, has {len(p['scenes'])}")
+    if p["_out"].suffix.lower() != ".mp4":
+        stop.append("'out' must end in .mp4")
+    if p["_out"] in {Path(i["file"]) for _, i in everything(p)} | ({track(p)} if p.get("music") else set()):
+        stop.append("'out' is one of your own files. Give the video another name")
+    if p.get("music") and not track(p).is_file():
+        stop.append(f"music file not found: {track(p)}")
     for name, item in everything(p):
         f = Path(item["file"])
         if not f.is_file():
@@ -94,8 +111,10 @@ def check(p):
             stop.append(f"{name}: not a photo or video: {f.name}")
             continue
         if name.startswith("photos"):
-            if not item.get("date"):
-                stop.append(f"{name}: no date: {f.name}")
+            try:
+                date.fromisoformat(str(item.get("date"))[:10])
+            except ValueError:
+                stop.append(f"{name}: needs a real date like 2026-03-14: {f.name}")
             if f in seen and p["style"] != "everyday":
                 note.append(f"{name} repeats {seen[f]}: {f.name}")
             seen[f] = name
@@ -119,13 +138,17 @@ def frames_of(p):
     return STYLES[p["style"]][0](p, W, H), W, H
 
 
-def sound_of(p, seconds):
+def track(p):
+    return (p["_dir"] / Path(p["music"]).expanduser()).resolve()
+
+
+def sound_of(p, box):
     """Your own track, or for 'everyday' the real sound of each clip."""
     if p.get("music"):
-        return (p["_dir"] / Path(p["music"]).expanduser()).resolve()
+        return track(p)
     if p["style"] != "everyday":
         return None
-    raw = p["_out"].with_suffix(".sound.raw")
+    raw = Path(box) / "sound.raw"
     n = 48000 * 2 * 2
     with raw.open("wb") as f:
         for item in sorted(p["photos"], key=lambda i: i["date"]):
@@ -136,7 +159,6 @@ def sound_of(p, seconds):
             f.write(data.ljust(n, b"\0"))
     wav = raw.with_suffix(".wav")
     subprocess.run([ffmpeg(), "-v", "error", "-y", "-f", "s16le", "-ar", "48000", "-ac", "2", "-i", str(raw), str(wav)], check=True)
-    raw.unlink()
     return wav
 
 
@@ -173,6 +195,9 @@ def main():
         out = p["_out"].with_suffix(".sheet.jpg")
         im.save(out, quality=88)
         print(out)
+        words = {k: p[k] for k in WORDS[p["style"]]}
+        caps = [i["caption"] for i in p["photos"] if i.get("caption")]
+        print("Words on screen: " + json.dumps(words, ensure_ascii=False) + (f"  Captions: {caps}" if caps else ""))
         return
     made, W, H = frames_of(p)
     if a.do == "preview":
@@ -193,10 +218,9 @@ def main():
         n += 1
         if n % 150 == 0:
             print(f"  {n / FPS:.0f} seconds done", flush=True)
-    audio = sound_of(p, n / FPS)
-    w.finish(audio, n / FPS)
-    if audio and audio.name.endswith(".sound.wav"):
-        audio.unlink()
+    with tempfile.TemporaryDirectory(prefix="wrap-up-") as box:
+        audio = sound_of(p, box)
+        w.finish(audio, n / FPS)
     print(f"{p['_out']}  ({n / FPS:.1f} seconds, {W}x{H}{'' if audio else ', silent so you can add the sound in Instagram'})")
 
 

@@ -51,7 +51,7 @@ uv run recap.py sheet "~/Movies/Year wrap-up/counter.json"
 
 `uv run find.py get ID ID` fetches replacements and prints entries to paste into the plan. The plan's words and settings are in [styles.md](references/styles.md).
 
-**Before you render, show the user the sheet** and name anything they should decide: children, a pregnancy, someone else's face up close, someone undressed. Wait for their yes. They know who is happy to be posted.
+**Before you render, show the user the sheet and the words that will be on screen** (it prints them, including any names in the credits), and name anything they should decide: children, a pregnancy, someone else's face up close, someone undressed. Wait for their yes. They know who is happy to be posted.
 
 ## 4. Preview, then render
 

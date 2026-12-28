@@ -213,7 +213,7 @@ def wall(p, W, H):
     for f in range(241):
         t = f / FPS
         raw = centre.at(f)
-        z = (0.84 if cut else 1) + 0.28 * (f / 241) ** 1.25       # cut out, you can sit further back in the room
+        z = (0.76 + 0.165 * (f / 241) ** 1.25) if cut else 1 + 0.28 * (f / 241) ** 1.25       # cut out, you can sit further back in the room
         w, h = W / z, H / z
         if cut:                                                 # feet of the shot stay on the bottom edge
             pad = np.pad(raw, ((H // 3, 0), (W // 4, W // 4), (0, 0)), mode="edge")
@@ -403,7 +403,7 @@ def postcards(p, W, H):
 # 4. GRID: "2026, from my camera roll". Photos shrink into six two-month boxes.
 # =============================================================================
 def grid(p, W, H):
-    paper, ink = np.array([236, 234, 225], np.float32), (43, 38, 32)
+    paper, ink = np.array([238, 236, 227], np.float32), (43, 38, 32)
     page = black(W, H) + paper
     page += np.random.default_rng(1).normal(0, 1.2, (H, W, 1)).astype(np.float32)
 

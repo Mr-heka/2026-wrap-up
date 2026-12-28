@@ -58,7 +58,7 @@ These work with both `sheet` and `draft`, and can be combined.
 
 Photos from friends or a second phone: `scan --folder PATH --add` puts them in with the rest.
 
-Hidden photos, deleted photos, screenshots, receipts and documents are never picked up.
+From the Photos library, hidden and deleted photos, screenshots, receipts and documents are left out before anything is looked at. From a plain folder, only hidden files and screenshots are, because a folder has no labels. If a folder might hold private papers, ask the user to take them out first.
 
 ## Permissions on a Mac
 

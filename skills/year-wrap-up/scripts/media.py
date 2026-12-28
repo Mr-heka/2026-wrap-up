@@ -44,12 +44,12 @@ def open_photo(path, limit=2600):
 
 def cover(im, w, h, focus=(0.5, 0.42)):
     """Fill a w x h box, keeping the focus point (0-1, 0-1) in view."""
-    w, h = round(w), round(h)
+    w, h = max(1, round(w)), max(1, round(h))
     s = max(w / im.width, h / im.height)
-    big = im.resize((max(w, round(im.width * s)), max(h, round(im.height * s))), Image.LANCZOS)
-    x = min(max(round(focus[0] * big.width - w / 2), 0), big.width - w)
-    y = min(max(round(focus[1] * big.height - h * 0.45), 0), big.height - h)
-    return big.crop((x, y, x + w, y + h))
+    bw, bh = min(im.width, w / s), min(im.height, h / s)              # the part of the picture that shows
+    x = min(max(focus[0] * im.width - bw / 2, 0), im.width - bw)
+    y = min(max(focus[1] * im.height - bh * 0.45, 0), im.height - bh)
+    return im.resize((w, h), Image.LANCZOS, box=(x, y, x + bw, y + bh))
 
 
 # ---------- clips ------------------------------------------------------------
@@ -273,10 +273,10 @@ class Writer:
         self.flush()
         names = Path(self.dir.name) / "list.txt"
         names.write_text("".join(f"file '{p.name}'\n" for p in self.parts))
-        done = self.out.with_name(self.out.stem + ".part.mp4")
+        done = Path(self.dir.name) / "finished.mp4"
         cmd = [ffmpeg(), "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(names)]
         if audio:
             cmd += ["-i", str(audio), "-map", "0:v", "-map", "1:a:0", "-c:a", "aac", "-b:a", "256k", "-af", f"apad,afade=t=out:st={max(0, seconds - 0.6)}:d=0.6", "-t", str(seconds)]
         subprocess.run(cmd + ["-c:v", "copy", "-movflags", "+faststart", str(done)], check=True)
-        os.replace(done, self.out)
+        shutil.move(done, self.out)
         self.dir.cleanup()

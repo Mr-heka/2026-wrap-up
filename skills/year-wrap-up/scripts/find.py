@@ -24,6 +24,7 @@ import json
 import shutil
 import subprocess
 import sys
+import tempfile
 from collections import Counter
 from datetime import date, datetime
 from pathlib import Path
@@ -88,6 +89,19 @@ def taken(f):
     return datetime.fromtimestamp(f.stat().st_mtime)
 
 
+def is_screenshot(f):
+    name = f.name.lower().replace("_", " ").replace("-", " ")
+    if any(q in name for q in ("screenshot", "screen shot", "screen recording", "screenrecording", "rpreplay")):
+        return True
+    if f.suffix.lower() in PHOTO:                              # iPhone writes the word into the picture's notes
+        try:
+            with Image.open(f) as im:
+                return "screenshot" in str(im.getexif().get_ifd(0x8769).get(37510, "")).lower().replace("\\x00", "")
+        except Exception:
+            pass
+    return False
+
+
 def from_folder(folder, year):
     root = Path(folder).expanduser().resolve()
     if not root.is_dir():
@@ -95,7 +109,8 @@ def from_folder(folder, year):
     out = []
     for f in sorted(root.rglob("*")):
         ext = f.suffix.lower()
-        if not f.is_file() or f.name.startswith(".") or ext not in PHOTO | VIDEO:
+        inside = f.relative_to(root).parts
+        if not f.is_file() or any(q.startswith(".") for q in inside) or ext not in PHOTO | VIDEO or is_screenshot(f):
             continue
         if ext in VIDEO and any(f.with_suffix(e).exists() for e in (".HEIC", ".heic", ".JPG", ".jpg")) and clip_info(f)["seconds"] < 4:
             continue                                                                        # the moving half of a Live Photo
@@ -112,13 +127,14 @@ def from_folder(folder, year):
         parts = f.relative_to(root).parts[:-1]
         out.append(dict(key=hashlib.sha1(str(f).encode()).hexdigest().upper(), date=when.isoformat(), kind="video" if ext in VIDEO else "photo", w=im.width, h=im.height,
                         seconds=clip_info(f)["seconds"] if ext in VIDEO else None, people=[], faces=len(cutout.faces(im)), albums=list(parts), labels=[], place=" ".join(parts), favourite=False,
-                        score=min(1, sharp / 30) * 0.6 + light * 0.4, thumb=None, local=str(f), source="folder"))
+                        score=min(1, sharp / 30) * 0.6 + light * 0.4, thumb=None, local=str(f), source="folder",
+                        stamp=f"{f.stat().st_size}-{f.stat().st_mtime_ns}"))
     return out
 
 
 class Library:
     def __init__(self, work):
-        self.work = Path(work).expanduser()
+        self.work = Path(work).expanduser().resolve()
         self.path = self.work / "library.json"
 
     def load(self):
@@ -154,16 +170,20 @@ def scan(a):
         old = {i["key"]: i for i in lib.items}
         if a.folder and a.add:
             fresh = {i["key"] for i in items}
-            items += [i for i in lib.items if i["key"] not in fresh]
+            items += [i for i in lib.items if i["key"] not in fresh and i["date"][:4] == str(a.year)]
     items.sort(key=lambda i: i["date"])
-    used = set()
+    used = {i["id"] for i in old.values()} | {f.stem for f in (lib.work / "media").glob("*")}       # an id never changes hands
     for i in items:
-        n = 6
-        while i["key"][:n] in used:
-            n += 1
-        i["id"] = i["key"][:n]
+        was = old.get(i["key"])
+        if was:
+            i["id"] = was["id"]
+        else:
+            n = 6
+            while i["key"][:n] in used:
+                n += 1
+            i["id"] = i["key"][:n]
         used.add(i["id"])
-        file = old.get(i["key"], {}).get("file")
+        file = was.get("file") if was and was.get("stamp") == i.get("stamp") else None
         i["file"] = file if file and Path(file).is_file() else None
     lib.year, lib.items = a.year, items
     lib.save()
@@ -261,8 +281,8 @@ def fetch(lib, items):
         print(f"Asking Photos for {len(away)} originals from iCloud. This can take a few minutes.", flush=True)
     for k in range(0, len(away), 10):
         for i in away[k:k + 10]:
-            box = dest / f"_{i['id']}"
-            box.mkdir(exist_ok=True)
+            hold = tempfile.TemporaryDirectory(prefix="_", dir=dest)       # always a new, empty folder of our own
+            box = Path(hold.name)
             script = f'with timeout of 280 seconds\ntell application "Photos" to export {{media item id "{i["key"]}/L0/001"}} to (POSIX file "{box}" as alias)\nend timeout'
             try:
                 r = subprocess.run(["osascript", "-e", script], capture_output=True, text=True, timeout=300)
@@ -276,9 +296,7 @@ def fetch(lib, items):
                 t = dest / (i["id"] + got[0].suffix.lower())
                 got[0].replace(t)
                 i["file"] = str(t)
-            for f in box.iterdir():
-                f.unlink()
-            box.rmdir()
+            hold.cleanup()
         lib.save()
         print(f"  {min(k + 10, len(away))} of {len(away)}", flush=True)
     lib.save()
@@ -347,6 +365,8 @@ def draft(a):
     for k, v in parts.items():
         v = [made[i["id"]] for i in v if i["id"] in made]
         plan[k] = (v[0] if v else None) if k in ("you", "opening") else v
+    if a.style == "counter" and plan.get("opening") and is_video(plan["opening"]["file"]):       # leave enough clip for the whole opening
+        plan["opening"]["start"] = round(max(0, min(plan["opening"]["start"], clip_info(plan["opening"]["file"])["seconds"] - 7.2)), 1)
     if a.style == "wall" and plan.get("you") and is_video(plan["you"]["file"]):
         plan["you"]["start"] = 0
     out = lib.work / (a.name or f"{a.style}.json")
@@ -366,14 +386,14 @@ def choose(lib, a):
     plan = dict(style=a.style, year=lib.year, shape=shape)
     parts = {}
     if a.style == "postcards":
-        if not a.place and not (a.after and a.before):
-            raise SystemExit("Postcards come from one trip. Add --place \"New Zealand\" or --after and --before dates.")
+        if not (a.place or a.album or (a.after and a.before)):
+            raise SystemExit("Postcards come from one trip. Add --place \"New Zealand\", --album \"Japan\", or --after and --before dates.")
         mix = long if len(long) >= 10 else long + photos
         scenes = spread(mix, 24, "wide")
         parts = dict(strips=spread(scenes, 6, "wide"), scenes=scenes, calm=spread(scenes, 7, "wide"))
         me = [i for i in long if i["people"] or i["faces"]] or long or photos
         parts["you"] = sorted(me, key=lambda i: -worth(i, "wide"))[:1]
-        plan["place"] = a.place or "THE TRIP"
+        plan["place"] = a.place or a.album or "THE TRIP"
     elif a.style == "months":
         parts["photos"] = [max(m, key=lambda i: worth(i, shape) - 0.2 * (i["kind"] == "video")) for k in range(1, 13) if (m := [i for i in items if int(i["date"][5:7]) == k])]
     elif a.style == "grid":
@@ -382,7 +402,7 @@ def choose(lib, a):
         parts["photos"] = spread(long if len(long) >= least else long + photos, n, shape)
     elif a.style == "credits":
         parts["photos"] = spread(long if len(long) >= n else long + photos, n, shape)
-        names = Counter(q for i in items for q in i["people"])
+        names = Counter(q for i in parts["photos"] for q in i["people"])
         if names:
             plan["credits"] = [["Starring", [k for k, _ in names.most_common(3)]]] + ([["Also featuring", [k for k, _ in names.most_common(12)[3:]]]] if len(names) > 3 else []) + [["Thank you for watching", f"See you in {lib.year + 1}"]]
     else:
