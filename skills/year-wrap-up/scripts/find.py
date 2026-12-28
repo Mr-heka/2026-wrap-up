@@ -390,7 +390,7 @@ def draft(a):
     if a.style == "counter" and plan.get("opening") and is_video(plan["opening"]["file"]):       # leave enough clip for the whole opening
         plan["opening"]["start"] = round(max(0, min(plan["opening"]["start"], clip_info(plan["opening"]["file"])["seconds"] - 7.2)), 1)
     if a.style == "wall" and plan.get("you") and is_video(plan["you"]["file"]):
-        plan["you"]["start"] = 0
+        plan["you"]["start"] = round(max(0, min(plan["you"]["start"], clip_info(plan["you"]["file"])["seconds"] - 8.2)), 1)       # the shot runs 8 seconds
     out = lib.work / (a.name or f"{a.style}.json")
     if out.exists():
         out.replace(out.with_suffix(".previous.json"))
