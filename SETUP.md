@@ -27,13 +27,17 @@ From the installed `scripts/` folder, run `uv run recap.py styles`. The first ru
 
 Reading the Photos library needs Full Disk Access for the app you are running in (Claude, Terminal or an editor). Tell the user now, in one line: System Settings > Privacy & Security > Full Disk Access, switch on that app, then quit and reopen it. Only the user can do this. They can switch it off again later. It isn't needed if they'd rather give you a folder of photos.
 
-## 5. Report
+## 5. Show the guide
+
+From the same folder, run `uv run recap.py guide`. It makes one page with ten moving templates to choose from and prints where it is. If you can publish an artifact, publish that file as it is, as a private page, and give the user the link. If you can't, run it again with `--open` to open it in their browser.
+
+## 6. Report
 
 Tell the user, briefly:
 
 - the skill is installed, and where
 - the permission step, if they're on a Mac
-- next: start a new session and say "Make my 2026 wrap-up video"
+- next: pick a template on the page, copy the message it writes, and paste it into a new session. Or start a new session and say "Make my 2026 wrap-up video"
 
 ## Removing
 

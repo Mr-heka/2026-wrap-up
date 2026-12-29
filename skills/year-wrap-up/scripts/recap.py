@@ -9,17 +9,20 @@
 """Make a year wrap-up video from a plan.
 
   uv run recap.py styles                     list the videos
+uv run recap.py guide                      the picture guide to show the user
   uv run recap.py check plan.json            say what is missing or wrong
   uv run recap.py sheet plan.json            a contact sheet of every picture in the plan
   uv run recap.py preview plan.json          twenty frames of the video in one picture
   uv run recap.py render plan.json           the video
 """
 import argparse
+import base64
 import json
 import re
 import subprocess
 import sys
 import tempfile
+import webbrowser
 from datetime import date
 from pathlib import Path
 
@@ -165,14 +168,47 @@ def sound_of(p, box):
     return wav
 
 
+def guide(step=1, video=None, say=None, work=None):
+    """The picture guide, as one page. It holds stock pictures only, never the user's photos."""
+    names = list(STYLES)
+    if video and str(video).isdigit() and 1 <= int(video) <= len(names):
+        video = names[int(video) - 1]
+    if video and video not in names:
+        raise SystemExit(f"No template called {video}. Pick 1 to {len(names)}, or: {', '.join(names)}")
+    here = Path(__file__).resolve().parent.parent / "guide"
+
+    def data(f, kind):
+        return f"data:image/{kind};base64," + base64.b64encode(f.read_bytes()).decode()
+    pics = {k: {"move": data(here / "previews" / f"{k}.webp", "webp"), "still": data(here / "previews" / f"{k}.jpg", "jpeg")} for k in names}
+    page = (here / "page.html").read_text(encoding="utf-8")
+    for tag, value in (("{{LOGO}}", (here / "loup.svg").read_text(encoding="utf-8")), ("{{PICS}}", json.dumps(pics)),
+                       ("{{STATE}}", json.dumps({"step": step, "video": video, "say": say}).replace("<", "\\u003c"))):
+        page = page.replace(tag, value)
+    out = Path(work or "~/Movies/Year wrap-up").expanduser() / "guide.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page, encoding="utf-8")
+    return out
+
+
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("do", choices=["styles", "check", "sheet", "preview", "render"])
+    a.add_argument("do", choices=["styles", "guide", "check", "sheet", "preview", "render"])
     a.add_argument("plan", nargs="?")
+    a.add_argument("--step", type=int, default=1, help="guide: the step you are on, 1 to 5")
+    a.add_argument("--video", help="guide: the template they chose, by number or name")
+    a.add_argument("--say", help="guide: the one thing they need to do now")
+    a.add_argument("--work", help="guide: folder to save the page in")
+    a.add_argument("--open", action="store_true", help="guide: open it in the browser")
     a = a.parse_args()
     if a.do == "styles":
-        for k, (_, shapes, want, least, text) in STYLES.items():
-            print(f"{k:10} {text}. Shape: {' or '.join(shapes)}. Photos: about {want}, at least {least}.")
+        for n, (k, (_, shapes, want, least, text)) in enumerate(STYLES.items(), 1):
+            print(f"{n:2} {k:10} {text}. Shape: {' or '.join(shapes)}. Photos: about {want}, at least {least}.")
+        return
+    if a.do == "guide":
+        page = guide(a.step, a.video, a.say, a.work)
+        print(page)
+        if a.open:
+            webbrowser.open(page.resolve().as_uri())
         return
     if not a.plan:
         raise SystemExit("Give me the plan file too.")

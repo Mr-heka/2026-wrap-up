@@ -19,13 +19,15 @@ Your year as a video, made from your own camera roll. You say who it's about. Cl
 | **Credits** | Your year as a film, your people in the credits |
 | **Scrapbook** | Your prints taped into a scrapbook |
 
+When you start, Claude shows you a page with all ten moving, so you can pick by number. It writes the message to send back.
+
 ## How it finds your footage
 
 If you've named people in your iPhone's Photos app, Claude can search by name: "just me and Sam", "leave out my ex", "only the Japan trip". It also searches by place, album, month and what's in the picture. If the names are only on your phone, it walks you through a one-minute album trick.
 
 ## Install
 
-Copy the prompt in [SETUP-PROMPT.md](SETUP-PROMPT.md) into Claude Code or Codex. Then start a new session and say:
+Copy the prompt in [SETUP-PROMPT.md](SETUP-PROMPT.md) into Claude Code or Codex. A page opens with the ten templates. Pick one, copy the message, and paste it into a new session. Or just say:
 
 > Make my 2026 wrap-up video
 
@@ -40,5 +42,7 @@ The videos come out silent (except Everyday), so you can add the song inside Ins
 ## Credit
 
 Recap ideas inspired by @romariovisual, @tommyyoung11, @kaha.natives and @antarikshh on Instagram. The code is our own. The example pictures use free stock photos from Unsplash. Fonts are open source, see [fonts/CREDITS.md](skills/year-wrap-up/fonts/CREDITS.md).
+
+The Loup name and logo in the guide belong to Loup and aren't covered by the licence.
 
 Made by Selr AI.

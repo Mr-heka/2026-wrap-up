@@ -8,6 +8,7 @@
 # ///
 """uv run tests/test_wrap_up.py   Makes its own coloured pictures. Touches nothing outside a temporary folder."""
 import json
+import re
 import sys
 import tempfile
 import types
@@ -113,6 +114,16 @@ class WrapUp(unittest.TestCase):
         good = find.worth(base, "tall")
         for worse in (dict(camera=False), dict(labels=["Furniture"]), dict(labels=["People", "Swimsuit"]), dict(labels=["Cartoon"])):
             self.assertGreater(good, find.worth({**base, **worse}, "tall") + 0.3)
+
+    def test_guide_shows_every_template(self):
+        page = recap.guide(4, "3", "Swap </script> 2", self.root).read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r'\{k:"(\w+)"', page), list(recap.STYLES))
+        self.assertNotRegex(page, r"\{\{[A-Z]+\}\}")
+        self.assertNotIn("Swap </script>", page)
+        self.assertIn('"video": "postcards"', page)
+        self.assertEqual(re.findall(r'(?:src|href)="(http[^"]+)"', page), re.findall(r'"(https://fonts\.googleapis[^"]+)"', page))
+        with self.assertRaises(SystemExit):
+            recap.guide(1, "11", None, self.root)
 
     def test_credits_only_name_people_in_the_video(self):
         self.scan()

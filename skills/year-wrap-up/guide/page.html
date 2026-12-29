@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your 2026 wrap-up video</title>
+<meta name="claude:search" content="A visual guide to making a year wrap-up video from your own camera roll. Shows ten moving video templates to choose from, what happens in each one, and the five steps from choosing to posting. It writes the message to send back.">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paper:#F6F1E8;--warm:#EBE3D5;--ink:#141118;--soft:#3A3440;--ember:#FF5A1F;--go:#2E9E6B}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:26px 24px 40px;display:flex;flex-direction:column;gap:30px}
+.logo svg{display:block;width:92px;height:42px}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:500;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,46px);margin-top:16px}h1 span{display:block;font-weight:300}
+h2{font-size:26px}h3{font-size:25px}
+p{margin:0}.sub{color:var(--soft);max-width:64ch;margin-top:8px}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
+.pick{display:grid;grid-template-columns:minmax(250px,330px) minmax(0,1fr);grid-template-rows:auto 1fr;gap:20px;align-items:start;margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px}
+.t{position:relative;border:0;padding:8px 8px 11px;background:#fff;border-radius:20px;text-align:left;display:flex;flex-direction:column}
+.t img{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:14px;background:var(--ink)}
+.t b{display:block;font-weight:600;margin:9px 4px 0;line-height:1.25}.t small{display:block;margin:2px 4px 0;font-size:13px;color:var(--soft);line-height:1.35}
+.n{position:absolute;top:15px;left:15px;width:30px;height:30px;border-radius:50%;background:var(--paper);display:grid;place-items:center;font-weight:600;font-size:14px}
+.t[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}.t[aria-pressed=true] .n{background:var(--ember)}
+.show{background:#fff;border-radius:30px;padding:18px;position:sticky;top:14px}.side{grid-row:1/3;align-self:stretch}
+.show .big{display:block;width:100%;max-width:250px;margin:0 auto 16px;aspect-ratio:9/16;object-fit:cover;border-radius:20px;background:var(--ink)}
+.tag{display:inline-block;background:var(--warm);border-radius:40px;padding:3px 12px;font-size:13px;font-weight:500;margin:0 4px 6px 0}.tag.e{background:var(--ember)}
+.show h3{margin:4px 0 6px}
+.mo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:14px 0}
+.mo i{display:block;aspect-ratio:9/16;border-radius:9px;background-size:400% 100%}.mo span{display:block;font-size:13px;line-height:1.3;margin-top:5px;color:var(--soft)}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;margin:0;font-size:14px}dt{font-weight:600}dd{margin:0;color:var(--soft)}
+.msg{background:var(--ink);color:var(--paper);border-radius:30px;padding:22px 24px 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 26px;align-items:start}
+.msg h2{margin-bottom:12px}.turn{display:inline-block;background:var(--ember);color:var(--ink);border-radius:40px;padding:3px 13px;font-size:13px;font-weight:600;margin-bottom:10px}
+label{display:block;font-size:14px;margin:0 0 12px}label input{display:block;width:100%;margin-top:5px;min-height:46px;padding:9px 14px;font-size:16px;background:var(--soft);color:var(--paper);border:1px solid #8B8279;border-radius:20px}
+input::placeholder{color:#C9C1B6;opacity:1}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}.chips button{min-height:44px;padding:6px 15px;border-radius:40px;border:1px solid #8B8279;background:none;color:var(--paper);font-size:14px}.chips button[aria-pressed=true]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.out{background:var(--paper);color:var(--ink);border-radius:20px;padding:15px 17px;font-size:16px;overflow-wrap:anywhere;user-select:all}
+.go{margin-top:12px;width:100%;min-height:50px;border:0;border-radius:40px;background:var(--ember);color:var(--ink);font-weight:600;font-size:16px}
+.msg small{display:block;font-size:13px;margin-top:10px;color:var(--warm)}
+.rail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:16px 0}
+.rs{background:#fff;border:0;border-radius:20px;padding:12px;text-align:left}.rs .c{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;border:1.5px solid #B9B1A5;margin-bottom:7px}
+.rs b{display:block;font-weight:600;line-height:1.25;font-size:14px}.rs small{font-size:13px;color:var(--soft)}
+.rs.w{background:var(--warm)}.rs.now .c{background:var(--ember);border-color:var(--ember)}.rs.d .c{background:var(--go);border-color:var(--go);color:#fff}.rs[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.pn{background:#fff;border-radius:30px;padding:22px;display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:24px}
+.why{background:var(--paper);border-radius:20px;padding:11px 15px;margin:12px 0;color:var(--soft)}
+ol{list-style:none;margin:0;padding:0;counter-reset:i}ol li{counter-increment:i;display:grid;grid-template-columns:27px minmax(0,1fr) auto;gap:11px;padding:10px 0;border-top:1px solid var(--warm)}
+ol li:before{content:counter(i);width:25px;height:25px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-size:13px}
+.who{align-self:start;font-size:13px;font-weight:500;border-radius:40px;padding:2px 11px;background:var(--warm)}.who.y{background:var(--ember)}
+.scr{align-self:start;background:var(--warm);border-radius:20px;padding:14px;display:grid;gap:9px;font-size:13px}.scr p{text-align:center;color:var(--soft)}
+.mk{background:#fff;border-radius:14px;padding:12px}.q,.a{border-radius:14px;padding:8px 11px;margin-bottom:6px;width:fit-content;max-width:92%}.q{background:var(--ember);margin-left:auto}.a{background:var(--paper)}
+.sw{display:flex;justify-content:space-between;align-items:center;padding:7px 0}.sw i{width:38px;height:22px;border-radius:20px;background:var(--go);position:relative}.sw i:after{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+.sh{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.sh i{aspect-ratio:3/4;border-radius:6px;background-size:400% 100%;position:relative}.sh i.x:after{content:"swap";position:absolute;inset:0;border-radius:6px;background:rgba(246,241,232,.8);display:grid;place-items:center;font:600 13px Inter,sans-serif}
+.foot{font-size:13px;color:var(--soft)}
+body.going .choose{order:3}body.going .msg{display:none}body.going .steps{order:1}body.going .foot{order:5}
+.next{background:var(--ink);color:var(--paper);border-radius:20px;padding:15px 18px;margin-top:12px;display:flex;gap:12px;align-items:center}.next .turn{margin:0;flex:none}
+@media(max-width:920px){.pick{grid-template-columns:250px minmax(0,1fr);grid-template-rows:none}.side{grid-row:auto}.msg{grid-column:1/-1}}@media(max-width:760px){.msg,.pn{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){main{padding:20px 16px 32px}.pick{grid-template-columns:minmax(0,1fr);gap:18px}.grid{order:-1;display:flex;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -16px;padding:4px 16px 10px}.side{align-self:auto}.t{flex:0 0 138px;scroll-snap-align:center}.show{position:static}
+.rail{grid-template-columns:minmax(0,1fr)}.rs{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:11px;align-items:center}.rs .c{margin:0}}
+</style></head><body><main>
+<header><div class="logo">{{LOGO}}</div>
+<h1><span>Your 2026,</span>straight from your camera roll</h1>
+<p class="sub">Pick a template and say who it's about. I go through your camera roll, find the photos and clips, show you what I picked, and make the video. About 20 minutes, and I do most of it.</p></header>
+
+<section class="choose"><h2 id="ch">Choose your template</h2>
+<div class="pick"><div class="side"><div class="show" id="show" aria-live="polite"></div></div><div class="grid" id="grid"></div>
+<section class="msg"><div><span class="turn">Your turn</span><h2>Tell me about it</h2>
+<div class="chips" id="chips"></div>
+<label id="placebox" hidden>Which trip?<input id="place" placeholder="Japan, in April" autocomplete="off"></label>
+<label>Names, as they are in your Photos app<input id="names" placeholder="Sam and Alex" autocomplete="off"></label>
+<label>Anyone or anything to leave out?<input id="out" placeholder="My ex, work photos, the kids' faces" autocomplete="off"></label></div>
+<div><h2>Send me this</h2><div class="out" id="text"></div><button class="go" id="go">Copy this message</button><small id="hint">Then paste it into our chat.</small></div></section>
+</div></section>
+
+
+<section class="steps"><h2>What happens, step by step</h2><div class="rail" id="rail"></div><div class="pn" id="pn"></div><div class="next" id="next" hidden><span class="turn">Your turn</span><span id="say"></span></div></section>
+
+<p class="foot">The pictures on this page are free stock photos. Your own photos are never put on this page. The video is made on your computer, and your photo library is never changed. Made by Selr AI.</p>
+</main>
+<script id="state" type="application/json">{{STATE}}</script>
+<script id="pics" type="application/json">{{PICS}}</script>
+<script>{
+const $=i=>document.getElementById(i),J=i=>JSON.parse($(i).textContent),ST=J('state'),P=J('pics');
+const V=[
+{k:"counter",n:"Counter",s:"A whole year",l:"27 seconds",d:"A big title, one slow shot of you, then a photo every split second while a counter runs to day 365.",m:["Big title","One slow shot","The year flies by","Day 365"],need:"About 100 photos and one good clip",best:"A full year with lots of photos",song:"One that builds and drops at about 10 seconds"},
+{k:"wall",n:"Wall",s:"You in the middle",l:"20 seconds",d:"You in the middle with your year floating around you, then fast flashes three photos at a time.",m:["Your year floats by","The drop","Fast flashes","Last shot"],need:"About 80 photos and one clear shot of you",best:"A thank you to everyone in your year",song:"Warm and nostalgic, with the beat at 8 seconds"},
+{k:"postcards",n:"Postcards",s:"One trip",l:"20 seconds",d:"You stand in front while the places slide past behind you. The place name appears, then the trip plays.",m:["You, up front","Places slide in","The name lands","The trip plays"],need:"About 24 photos and clips from one trip",best:"A holiday or a weekend away",song:"Something cinematic from that place"},
+{k:"grid",n:"Grid",s:"Short and simple",l:"9 to 12 seconds",d:"Your photos land big, then shrink into six neat boxes, two months in each.",m:["Photos land big","They shrink down","Boxes fill up","Your whole year"],need:"About 66 photos, or as few as 12",best:"A quick post that's easy to watch twice",song:"Soft and quick"},
+{k:"fill",n:"Fill",s:"Big and bold",l:"15 seconds",d:"A giant 2026 draws itself out of your photos, then the camera flies straight through it.",m:["2026 draws itself","Made of your photos","Straight through","Your best shots"],need:"About 36 photos",best:"Bright, colourful photos",song:"Fast, with a clear beat"},
+{k:"frames",n:"Frames",s:"Slow and dreamy",l:"17 seconds",d:"Each picture shrinks into a small tile inside the next one, so the year folds into itself.",m:["First picture","It shrinks","Into the next","And on"],need:"About 14 photos",best:"A handful of beautiful photos",song:"Slow and dreamy"},
+{k:"months",n:"Months",s:"Easiest to make",l:"17 seconds",d:"One shot for each month, with the month in big letters.",m:["2026","January","And so on","See you in 2027"],need:"12 photos or clips, one a month",best:"Not many photos, or your first go",song:"A steady beat"},
+{k:"everyday",n:"Everyday",s:"Real sound",l:"1 second a clip",d:"One second of each moment, with the date and the real sound.",m:["One second","The next","And the next","Up to today"],need:"About 45 short clips",best:"People who film little moments",song:"None needed, it keeps the real sound"},
+{k:"credits",n:"Credits",s:"Like a film",l:"20 seconds",d:"The months spin past, then your year plays like the end of a film, with your people in the credits.",m:["Months spin","The film title","Your people","Credits roll"],need:"About 14 photos and the names",best:"Friends and family you want to thank",song:"An end-of-film song"},
+{k:"scrapbook",n:"Scrapbook",s:"Handmade",l:"15 seconds",d:"Your photos printed and taped into a scrapbook while the camera wanders over the page.",m:["Open the page","Up close","Along the months","The whole page"],need:"About 12 photos",best:"Families and slower stories",song:"Acoustic"}];
+const strip=(k,i)=>`background-image:url(${P[k].still});background-position:${i*100/3}% 0`;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const pic=(k,c)=>calm?`<i class="${c}" role="img" aria-label="" style="display:block;aspect-ratio:9/16;border-radius:14px;background-size:400% 100%;${strip(k,1)}"></i>`:`<img class="${c}" src="${P[k].move}" alt="">`;
+const S=[
+{t:"Pick your template",m:"2 min",w:"Choose one of the ten above. If you can't decide, Counter suits a whole year, Postcards suits one trip and Months needs the fewest photos.",y:"The template decides which photos I look for.",i:[["Click a template to see what happens in it.","y"],["Copy the message and paste it into our chat.","y"]],s:`<div class="mk"><div class="q">Use template 1, Counter. It's about me and Sam.</div><div class="a">Good pick. I'll start looking.</div></div>`,c:"The page writes this for you"},
+{t:"Let me see your photos",m:"3 min",w:"On a Mac I can read your Photos app once you allow it. On Windows, or without a Mac, put your photos in a folder and tell me where it is.",y:"Your computer keeps your photos locked until you say yes. You can switch it off again after.",i:[["Open System Settings, then Privacy & Security, then Full Disk Access.","y"],["Switch on the app we're chatting in, then quit it and open it again.","y"],["I check I can see your library.","c"]],s:`<div class="mk"><b>Full Disk Access</b><div class="sw">The app you're using<i></i></div></div>`,c:"The switch to look for"},
+{t:"I find the footage",m:"5 min",w:"I look for the people you named, spread across the whole year, and skip dark or blurry shots. Photos in iCloud are brought down for you.",y:"If you've tagged people on your iPhone, I can search by name. If not, describe them or send me one photo.",i:[["I search by person, trip, month and what's in the picture.","c"],["I leave out anyone you asked me to.","c"],["I pick a full set for your template.","c"]],s:`<div class="mk"><b>Sam</b>, January to December<div class="sh" style="margin-top:9px">${[0,1,2,3].map(i=>`<i style="${strip(i==3?'frames':'months',i)}"></i>`).join('')}${[0,1,2,3].map(i=>`<i style="${strip('everyday',i)}"></i>`).join('')}</div></div>`,c:"A first pick from your year"},
+{t:"You check my picks",m:"5 min",w:"I show you every photo and all the words that will be on screen, before the video is made.",y:"You know who's happy to be posted, and which photo is the good one.",i:[["I swap out anything odd or private.","c"],["Look through the photos and tell me what to change.","y"],["Say yes when you're happy.","y"]],s:`<div class="mk"><div class="sh">${[0,1,2,3].map(i=>`<i class="${i==1?'x':''}" style="${strip('frames',i)}"></i>`).join('')}</div><div class="q" style="margin-top:10px">Swap number 2, the rest are great.</div></div>`,c:"Tell me by number"},
+{t:"Get your video",m:"5 min",w:"I make the video, watch it back and give you the file, ready for Reels and TikTok.",y:"It comes without music, so you can add the song in Instagram, where it's licensed and people can find it.",i:[["I make the video and check it.","c"],["AirDrop it to your phone.","y"],["Add your song in Instagram or TikTok and post it.","y"]],s:`<div class="mk" style="display:grid;grid-template-columns:76px 1fr;gap:11px;align-items:center"><i style="display:block;aspect-ratio:9/16;border-radius:9px;background-size:400% 100%;${strip('counter',2)}"></i><div><b>Your video</b><br>Tall, full quality, ready to post</div></div>`,c:"Want a second one? Same photos, new template"}];
+let v=Math.max(0,V.findIndex(x=>x.k===ST.video)),step=Math.min(5,Math.max(1,ST.step||1))-1,open=step,who=0;
+const W=["Just me","Me and someone","My family","My friends"];
+function show(){const x=V[v];
+ $('show').innerHTML=pic(x.k,'big')+`<span class="tag e">Template ${v+1}</span><span class="tag">${x.l}</span><h3>${x.n}</h3><p>${x.d}</p><div class="mo">${x.m.map((c,i)=>`<div><i style="${strip(x.k,i)}"></i><span>${c}</span></div>`).join('')}</div><dl><dt>Needs</dt><dd>${x.need}</dd><dt>Best for</dt><dd>${x.best}</dd><dt>Song</dt><dd>${x.song}</dd></dl>`;
+ document.querySelectorAll('.t').forEach((b,i)=>b.setAttribute('aria-pressed',i===v));$('placebox').hidden=x.k!=='postcards';say()}
+function say(){const x=V[v],n=$('names').value.trim(),o=$('out').value.trim(),p=$('place').value.trim(),end=s=>/[.!?]$/.test(s)?s:s+'.';
+ let t=`Make my 2026 wrap-up video. Use template ${v+1}, ${x.n}. `;
+ t+=end(["It's just about me","It's about me and someone else","It's about my family","It's about me and my friends"][who]+(n?`: ${n}`:''));
+ if(x.k==='postcards'&&p)t+=' '+end(`The trip is ${p}`);
+ t+=' '+(o?end(`Leave out: ${o}`):"There's no one to leave out.");$('text').textContent=t}
+function chips(){$('chips').innerHTML=W.map((w,i)=>`<button aria-pressed="${i===who}">${w}</button>`).join('');[...$('chips').children].forEach((b,i)=>b.onclick=()=>{who=i;chips();say();$('chips').children[i].focus()})}
+function steps(){
+ $('rail').innerHTML=S.map((s,i)=>{const c=i<step?'d':i===step?'now':'w';return `<button class="rs ${c}" aria-pressed="${i===open}"><span class="c">${i<step?'&#10003;':i+1}</span><b>${s.t}</b><small>${{d:'Done',now:'Now',w:'Next'}[c]}, ${s.m}</small></button>`}).join('');
+ [...$('rail').children].forEach((b,i)=>b.onclick=()=>{open=i;steps();$('rail').children[i].focus()});
+ const s=S[open];$('pn').innerHTML=`<div><span class="tag${open===step?' e':''}">Step ${open+1} of 5</span><span class="tag">${s.m}</span><h3>${s.t}</h3><p style="margin-top:7px">${s.w}</p><div class="why"><b>Why:</b> ${s.y}</div><ol>${s.i.map(([a,b])=>`<li><span>${a}</span><span class="who ${b}">${b==='y'?'You':'Claude'}</span></li>`).join('')}</ol></div><div class="scr">${s.s}<p>${s.c}</p></div>`}
+$('grid').innerHTML=V.map((x,i)=>`<button class="t">${pic(x.k,'')}<span class="n">${i+1}</span><b>${x.n}</b><small>${x.s}</small></button>`).join('');
+document.querySelectorAll('.t').forEach((b,i)=>b.onclick=()=>{v=i;show()});
+['names','out','place'].forEach(i=>$(i).oninput=say);
+$('go').onclick=async()=>{const t=$('text').textContent;let ok=false;
+ try{if(typeof sendPrompt==='function'){sendPrompt(t);$('go').textContent='Sent';return}await navigator.clipboard.writeText(t);ok=true}catch(e){}
+ if(!ok){const r=document.createRange();r.selectNodeContents($('text'));getSelection().removeAllRanges();getSelection().addRange(r);try{ok=document.execCommand('copy')}catch(e){}}
+ $('go').textContent=ok?'Copied':'Copy this message';$('hint').textContent=ok?'Now paste it into our chat.':'The message is selected. Copy it, then paste it into our chat.';setTimeout(()=>$('go').textContent='Copy this message',2500)};
+if(step>0){document.body.classList.add('going');$('ch').textContent='Your template'};
+if(ST.say){$('next').hidden=false;$('say').textContent=ST.say}
+chips();show();steps();
+}</script></body></html>
