@@ -37,6 +37,11 @@ from media import PHOTO, VIDEO, clip_info, font, is_video, open_photo, still_of
 from styles import STYLES
 
 PAPERWORK = {"Document", "Receipt", "Screenshot", "Printed Page", "Web Page", "Computer Program", "Graph", "Diagram", "Map", "Handwriting", "Whiteboard", "Credit Card", "Identity Document", "Video Game"}
+# What Photos says is in a picture, used to rank the first draft.
+LIFE = {"People", "Selfie", "Crowd", "Animal", "Dog", "Cat", "Food", "Meal", "Dish", "Drink", "Beach", "Sunset", "Sunrise", "Ocean", "Lake", "Mountain", "Snow", "Boat", "Christmas Tree", "Cake", "Concert", "Sport"}
+ALIVE = {"People", "Selfie", "Crowd", "Animal", "Dog", "Cat", "Food", "Meal", "Dish"}
+ROOMS = {"Furniture", "Interior Room", "Interior Design", "Door", "Ceiling", "Wall", "Cabinet", "Cord", "Consumer Electronics", "Television", "Computer Monitor", "Machine", "Container", "Tool", "Luggage", "Housewares", "Bedding"}
+AWKWARD = {"Swimsuit", "Brassiere", "Underwear", "Lingerie", "Sunbathing", "Bath", "Bathtub", "Bathroom", "Toilet", "Toilet Seat", "Hospital", "Number Plate", "Cigarette", "Cigar", "Drawing", "Cartoon", "Painting", "Sign", "Darkness"}
 KIDS = {"Child", "Baby", "Toddler", "Infant", "Newborn"}
 
 
@@ -64,7 +69,7 @@ def from_photos(year):
         local = [q for q in (p.path_edited, p.path) if q and Path(q).suffix.lower() in PHOTO | VIDEO and Path(q).is_file()]
         out.append(dict(key=p.uuid, date=p.date.isoformat(), kind="video" if p.ismovie else "photo", w=p.width, h=p.height, seconds=length,
                         people=[q for q in p.persons if q and not q.startswith("_UNKNOWN")], faces=len(p.face_info or []), albums=list(p.albums or []), labels=labels,
-                        place=p.place.name if p.place else "", favourite=bool(p.favorite), score=float(s.overall if s else 0.4),
+                        place=p.place.name if p.place else "", favourite=bool(p.favorite), score=float(s.overall if s else 0.4), camera=bool(p.exif_info and (p.exif_info.camera_make or p.exif_info.camera_model)),
                         thumb=min(thumbs, key=lambda t: abs(Path(t).stat().st_size - 90000)) if thumbs else None, local=local[0] if local else None, source="photos"))
     return out
 
@@ -87,6 +92,14 @@ def taken(f):
         if m:
             return datetime.fromisoformat(m[1])
     return datetime.fromtimestamp(f.stat().st_mtime)
+
+
+def from_camera(f):
+    try:
+        with Image.open(f) as im:
+            return bool(im.getexif().get(271) or im.getexif().get(272))
+    except Exception:
+        return False
 
 
 def is_screenshot(f, inside=()):
@@ -127,7 +140,7 @@ def from_folder(folder, year):
         parts = f.relative_to(root).parts[:-1]
         out.append(dict(key=hashlib.sha1(str(f).encode()).hexdigest().upper(), date=when.isoformat(), kind="video" if ext in VIDEO else "photo", w=im.width, h=im.height,
                         seconds=clip_info(f)["seconds"] if ext in VIDEO else None, people=[], faces=len(cutout.faces(im)), albums=list(parts), labels=[], place=" ".join(parts), favourite=False,
-                        score=min(1, sharp / 30) * 0.6 + light * 0.4, thumb=None, local=str(f), source="folder",
+                        score=min(1, sharp / 30) * 0.6 + light * 0.4, camera=ext in VIDEO or from_camera(f), thumb=None, local=str(f), source="folder",
                         stamp=f"{f.stat().st_size}-{f.stat().st_mtime_ns}"))
     return out
 
@@ -214,6 +227,8 @@ def pool(lib, a):
         out = [i for i in out if not KIDS & set(i["labels"])]
     if a.album:
         out = [i for i in out if any(same(q, a.album) for q in i["albums"])]
+    if a.without_album:
+        out = [i for i in out if not any(same(q, n) for q in i["albums"] for n in a.without_album)]
     if a.place:
         out = [i for i in out if a.place.lower() in i["place"].lower()]
     if a.label:
@@ -233,7 +248,23 @@ def pool(lib, a):
 
 def worth(i, shape):
     wide = i["w"] > i["h"]
-    return i["score"] + 0.35 * i["favourite"] + 0.1 * bool(i["people"]) + 0.12 * (wide == (shape == "wide")) - 0.6 * (min(i["w"], i["h"]) < 900)
+    seen = set(i["labels"])
+    look = 0.2 * bool(seen & {"People", "Selfie"} or i["people"] or i["faces"]) + 0.12 * bool(seen & LIFE) - (0.45 if not seen & ALIVE else 0.2 if not seen & (ALIVE - {"People"}) else 0) * bool(seen & ROOMS) - 0.7 * bool(seen & AWKWARD)
+    look -= 0.8 * (not i.get("camera", True))                  # no camera behind it: saved graphics, AI pictures, downloads
+    return look + i["score"] + 0.35 * i["favourite"] + 0.1 * bool(i["people"]) + 0.12 * (wide == (shape == "wide")) - 0.6 * (min(i["w"], i["h"]) < 900)
+
+
+def lead(items, shape):
+    """Clips for the big moment, the ones with one clear face first."""
+    best = sorted(items, key=lambda i: -worth(i, shape))[:60]
+
+    def face(i):
+        try:
+            fs = cutout.faces(open_photo(i["thumb"], 900)) if i["thumb"] else []
+        except Exception:
+            fs = []
+        return len(fs) in (1, 2) and 0.07 < max(f[2] for f in fs) < 0.45
+    return sorted(best, key=lambda i: not face(i)) if cutout.available() else best
 
 
 def apart(i, chosen, minutes):
@@ -391,7 +422,7 @@ def draft(a):
         plan["opening"]["start"] = round(max(0, min(plan["opening"]["start"], clip_info(plan["opening"]["file"])["seconds"] - 7.2)), 1)
     if a.style == "wall" and plan.get("you") and is_video(plan["you"]["file"]):
         plan["you"]["start"] = round(max(0, min(plan["you"]["start"], clip_info(plan["you"]["file"])["seconds"] - 8.2)), 1)       # the shot runs 8 seconds
-    out = lib.work / (a.name or f"{a.style}.json")
+    out = lib.work / ((a.name or a.style).removesuffix(".json") + ".json")
     if out.exists():
         out.replace(out.with_suffix(".previous.json"))
     out.write_text(json.dumps(plan, indent=1))
@@ -427,10 +458,10 @@ def choose(lib, a):
     else:
         parts["photos"] = spread(photos, n, shape)
     if a.style == "counter":
-        parts["opening"] = sorted([i for i in videos if (i["seconds"] or 99) >= 6] or videos or photos, key=lambda i: -worth(i, shape))[:1]
+        parts["opening"] = lead([i for i in videos if (i["seconds"] or 0) >= 7.2] or videos or photos, shape)[:1]
     if a.style == "wall":
         me = [i for i in videos if (i["seconds"] or 0) >= 8.5 and (i["people"] or i["faces"])]
-        parts["you"] = sorted(me or [i for i in long if (i["seconds"] or 0) >= 8.5] or photos, key=lambda i: -worth(i, shape))[:1]
+        parts["you"] = lead(me or [i for i in long if (i["seconds"] or 0) >= 8.5] or photos, shape)[:1]
     every = list({i["id"]: i for v in parts.values() for i in v}.values())
     return plan, parts, every
 
@@ -444,6 +475,7 @@ def sheet(a):
         raise SystemExit("Nothing matches. Loosen the filters.")
     dest = lib.work / "sheets"
     dest.mkdir(parents=True, exist_ok=True)
+    run = 1 + max([int(f.name[:2]) for f in dest.glob("[0-9][0-9]-*.jpg")], default=0)       # earlier sheets stay
     cols, rows, w, h = 10, 8, 200, 200
     pages = -(-len(items) // (cols * rows))
     for g in range(min(pages, a.pages)):
@@ -460,7 +492,7 @@ def sheet(a):
             tag = f" {i['seconds']:.0f}s" if i["kind"] == "video" and i["seconds"] else " video" if i["kind"] == "video" else ""
             d.text((x + 4, y + 2), i["id"] + tag, font=font("Inter", 16, 700), fill="#c00" if i["kind"] == "video" else "black")
             d.text((x + 4, y + 20), f"{i['date'][5:10]} {', '.join(i['people'])}"[:26], font=font("Inter", 13, 500), fill="#444")
-        out = dest / f"sheet-{g + 1}.jpg"
+        out = dest / f"{run:02d}-{g + 1}.jpg"
         im.save(out, quality=85)
         print(out)
     if pages > a.pages:
@@ -480,6 +512,7 @@ def main():
     a.add_argument("--together", action="store_true", help="only pictures with two or more people")
     a.add_argument("--no-kids", action="store_true", help="leave out pictures Photos labels as children")
     a.add_argument("--album")
+    a.add_argument("--without-album", action="append", help="leave out an album, such as one full of saved or AI pictures")
     a.add_argument("--place")
     a.add_argument("--label", action="append", help="what is in it: beach, dog, food, sunset")
     a.add_argument("--kind", choices=["photo", "video"])

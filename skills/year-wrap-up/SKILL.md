@@ -30,7 +30,10 @@ uv run find.py sheet --person "Sam" --best 80
 The first scan needs permission to read Photos. If it is blocked, the message says exactly which switch to turn on.
 
 - **Names found:** use `--person`. Repeat it for more people. `--together` keeps pictures with two or more people. `--without "Name"` leaves someone out.
-- **No names on this computer:** very common, the tags live on the phone. Use the album trick in [find-footage.md](references/find-footage.md). It takes a minute.
+- **No names on this computer:** very common, the tags live on the phone. Offer both ways and let them choose:
+  - They tell you what the person looks like, or send one photo of them, and you look for that person yourself: `sheet --best 480` gives six sheets across the whole year. Quickest for them.
+  - The album trick in [find-footage.md](references/find-footage.md). A minute on their phone, and the surest.
+- **Albums full of saved, AI or work pictures** (`find.py albums` lists them): `--without-album "Name"`.
 - **Windows, Linux, Android, or no Photos library:** copy the photos into a folder and scan with `--folder PATH`.
 
 [find-footage.md](references/find-footage.md) has the shot list for each video and every filter.
@@ -42,11 +45,15 @@ uv run find.py draft --style counter --person "Sam"
 uv run recap.py sheet "~/Movies/Year wrap-up/counter.json"
 ```
 
-`draft` picks a full set across the year, brings the originals down from iCloud, skips dark and blurry shots and writes the plan. It is a first pass, not the answer. **Open the sheet and look at every picture yourself.** Swap out:
+`draft` picks a full set across the year, brings the originals down from iCloud, skips dark and blurry shots and writes the plan. It is a first pass, not the answer. **Open the sheet and look at every picture yourself.** Expect to swap a good part of it. Never pass it on with "looks fine". Swap out:
 
 - people who are not who the user asked for (tags are sometimes wrong)
 - anything they asked to leave out, and near repeats
 - screens, paperwork, number plates, addresses, medical photos, anything private
+- children, when asked: `--no-kids` misses some
+- anyone undressed or in underwear, unless the user picked it
+- AI pictures, graphics, adverts, product shots, empty rooms
+- in `counter`, an opening clip where you can hardly see the person, or a last photo where the counter sits on a face (it stays up longest, across the middle)
 - dull filler when the scan has something better: search with `--label beach`, `--place`, `--month 6`
 
 `uv run find.py get ID ID` fetches replacements and prints entries to paste into the plan. The plan's words and settings are in [styles.md](references/styles.md).

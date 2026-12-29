@@ -27,7 +27,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 import cutout
-from media import FPS, VIDEO, PHOTO, Writer, clip_info, ffmpeg, font, is_video, still_of
+from media import cover, FPS, VIDEO, PHOTO, Writer, clip_info, ffmpeg, font, is_video, still_of
 from styles import STYLES
 
 SIZE = {"tall": (1080, 1920), "wide": (1920, 1080)}
@@ -187,10 +187,14 @@ def main():
         return
     if a.do == "sheet":
         items = list(everything(p))
+        full = p["style"] in ("counter", "frames", "months", "everyday", "credits")       # shown exactly as cropped in the video
+        w, h = SIZE[p["shape"]]
         s, cols = 230, 8
         im = Image.new("RGB", (s * cols, (s + 26) * -(-len(items) // cols)), "white")
         for i, (name, item) in enumerate(items):
             t = still_of(item, 500)
+            if full:
+                t = cover(t, w, h, item.get("focus") or (0.5, 0.42))
             t.thumbnail((s - 6, s - 6))
             x, y = i % cols * s, i // cols * (s + 26)
             im.paste(t, (x + 3, y + 24))

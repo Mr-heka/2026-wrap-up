@@ -57,6 +57,8 @@ def counter(p, W, H):
         when = dict(a=(4.35, 0.09), a_out=(5.5, 0.4), b=(6.95, 0.085), b_out=(9.65, 0.5))
         flips = [(0, 19, 0, 0), (19, 44, 1, 1), (44, 67, 0, 1), (67, 120, 1, 1)]
         opening = 120
+    end = when["a"][0] + len(p["lines"][0]) * when["a"][1] + 0.45               # a longer line gets time to be read
+    when["a_out"] = (min(max(when["a_out"][0], end), when["b"][0] - when["a_out"][1]), when["a_out"][1])
     labels = {}
 
     def label(fr, day, alpha=1.0):

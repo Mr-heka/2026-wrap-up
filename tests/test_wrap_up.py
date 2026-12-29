@@ -24,7 +24,7 @@ import recap  # noqa: E402
 
 
 def options(work, **k):
-    base = dict(work=str(work), year=2026, folder=None, add=False, person=None, without=None, together=False, no_kids=False, album=None, place=None, label=None, kind=None,
+    base = dict(work=str(work), year=2026, folder=None, add=False, person=None, without=None, together=False, no_kids=False, album=None, without_album=None, place=None, label=None, kind=None,
                 after=None, before=None, month=None, skip=[], best=None, pages=6, style=None, shape=None, count=None, name=None)
     return types.SimpleNamespace(**{**base, **k})
 
@@ -107,6 +107,12 @@ class WrapUp(unittest.TestCase):
         picture(extra / "a.jpg", datetime(2025, 5, 1), 94)
         find.scan(options(self.work, folder=str(extra), year=2025, add=True))
         self.assertEqual({i["date"][:4] for i in find.Library(self.work).load().items}, {"2025"})
+
+    def test_first_pick_prefers_real_photos_of_life(self):
+        base = dict(w=1200, h=1600, score=0.5, favourite=False, people=[], faces=0, labels=["People"], camera=True)
+        good = find.worth(base, "tall")
+        for worse in (dict(camera=False), dict(labels=["Furniture"]), dict(labels=["People", "Swimsuit"]), dict(labels=["Cartoon"])):
+            self.assertGreater(good, find.worth({**base, **worse}, "tall") + 0.3)
 
     def test_credits_only_name_people_in_the_video(self):
         self.scan()

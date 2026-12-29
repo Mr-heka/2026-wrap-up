@@ -4,7 +4,7 @@ All are 30 frames a second. Tall is 1080x1920 for Reels and TikTok, wide is 1920
 
 | Video | What happens | Shape | Length | Sound that suits it |
 |---|---|---|---|---|
-| counter | Big title, one slow shot, then a photo every five frames while a day counter runs to 365 | tall, wide | 25 s | A song that builds, with the drop about 10 seconds in |
+| counter | Big title, one slow shot, then a photo every five frames while a day counter runs to 365 | tall, wide | 27 s with 100 photos | A song that builds, with the drop about 10 seconds in |
 | wall | The person in the middle, their year floating round them, then fast three-photo flashes | wide, tall | 20 s | Warm and nostalgic, with the beat landing at 8 seconds |
 | postcards | The person in front while scenes slide in behind, the place name unscrambles, then the trip plays | tall | 20 s | Something cinematic from the place |
 | grid | "2026, from my camera roll": photos shrink into six two-month boxes | tall | 9 to 12 s | Soft and quick |
