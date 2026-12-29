@@ -125,6 +125,16 @@ class WrapUp(unittest.TestCase):
         with self.assertRaises(SystemExit):
             recap.guide(1, "11", None, self.root)
 
+    def test_a_trip_keeps_its_places(self):
+        self.scan()
+        lib = find.Library(self.work).load()
+        for k, i in enumerate(lib.items):
+            i["people"] = ["Sam"] if k % 6 == 0 else ["Jamie"] if k % 6 == 1 else []
+        _, parts, _ = find.choose(lib, options(self.work, style="postcards", person=["Sam"], after="2026-01-01", before="2026-12-31"))
+        self.assertEqual(parts["you"][0]["people"], ["Sam"])
+        self.assertTrue(any(not i["people"] for i in parts["scenes"]))
+        self.assertFalse(any("Jamie" in i["people"] for i in parts["scenes"]))
+
     def test_credits_only_name_people_in_the_video(self):
         self.scan()
         lib = find.Library(self.work).load()

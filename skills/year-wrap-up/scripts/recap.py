@@ -234,7 +234,7 @@ def main():
             t.thumbnail((s - 6, s - 6))
             x, y = i % cols * s, i // cols * (s + 26)
             im.paste(t, (x + 3, y + 24))
-            ImageDraw.Draw(im).text((x + 4, y + 3), f"{name}  {item.get('date', '')[5:10]}", font=font("Inter", 15, 600), fill="black")
+            ImageDraw.Draw(im).text((x + 4, y + 3), f"{i + 1}  {name.replace('photos ', 'photo ')}  {item.get('date', '')[5:10]}", font=font("Inter", 15, 600), fill="black")
         out = p["_out"].with_suffix(".sheet.jpg")
         im.save(out, quality=88)
         print(out)

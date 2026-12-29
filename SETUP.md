@@ -23,13 +23,13 @@ Change nothing else.
 
 From the installed `scripts/` folder, run `uv run recap.py styles`. The first run downloads a few packages. It should list ten videos.
 
-## 4. Permission, Mac only
+## 4. Show the guide
 
-Reading the Photos library needs Full Disk Access for the app you are running in (Claude, Terminal or an editor). Tell the user now, in one line: System Settings > Privacy & Security > Full Disk Access, switch on that app, then quit and reopen it. Only the user can do this. They can switch it off again later. It isn't needed if they'd rather give you a folder of photos.
+From the same folder, run `uv run recap.py guide`. It makes one page with ten moving templates to choose from and prints where it is. If you can publish an artifact, publish that file as it is, as a private page, and give the user the link. If your tool wants an `index.html`, or only takes files from the folder you are in, make it there with `--work .` and serve it as `index.html`. If you can't, run it again with `--open` to open it in their browser.
 
-## 5. Show the guide
+## 5. Permission, Mac only
 
-From the same folder, run `uv run recap.py guide`. It makes one page with ten moving templates to choose from and prints where it is. If you can publish an artifact, publish that file as it is, as a private page, and give the user the link. If you can't, run it again with `--open` to open it in their browser.
+Reading the Photos library needs Full Disk Access for the app you are running in (Claude, Terminal or an editor). Tell the user in one line, after they have the guide, because this restarts the app: System Settings > Privacy & Security > Full Disk Access, switch on that app, then quit and reopen it. Only the user can do this. They can switch it off again later. It isn't needed if they'd rather give you a folder of photos.
 
 ## 6. Report
 
@@ -37,7 +37,7 @@ Tell the user, briefly:
 
 - the skill is installed, and where
 - the permission step, if they're on a Mac
-- next: pick a template on the page, copy the message it writes, and paste it into a new session. Or start a new session and say "Make my 2026 wrap-up video"
+- next: pick a template on the page, copy the message it writes, and paste it into a new session (after the permission step). Or start a new session and say "Make my 2026 wrap-up video"
 
 ## Removing
 

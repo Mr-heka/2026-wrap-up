@@ -59,16 +59,16 @@ body.going .choose{order:3}body.going .msg{display:none}body.going .steps{order:
 </style></head><body><main>
 <header><div class="logo">{{LOGO}}</div>
 <h1><span>Your 2026,</span>straight from your camera roll</h1>
-<p class="sub">Pick a template and say who it's about. I go through your camera roll, find the photos and clips, show you what I picked, and make the video. About 20 minutes, and I do most of it.</p></header>
+<p class="sub" id="lead">Pick a template and say who it's about. I go through your camera roll, find the photos and clips, show you what I picked, and make the video. About 20 minutes, and I do most of it.</p></header>
 
 <section class="choose"><h2 id="ch">Choose your template</h2>
 <div class="pick"><div class="side"><div class="show" id="show" aria-live="polite"></div></div><div class="grid" id="grid"></div>
 <section class="msg"><div><span class="turn">Your turn</span><h2>Tell me about it</h2>
 <div class="chips" id="chips"></div>
 <label id="placebox" hidden>Which trip?<input id="place" placeholder="Japan, in April" autocomplete="off"></label>
-<label>Names, as they are in your Photos app<input id="names" placeholder="Sam and Alex" autocomplete="off"></label>
-<label>Anyone or anything to leave out?<input id="out" placeholder="My ex, work photos, the kids' faces" autocomplete="off"></label></div>
-<div><h2>Send me this</h2><div class="out" id="text"></div><button class="go" id="go">Copy this message</button><small id="hint">Then paste it into our chat.</small></div></section>
+<label><span id="nl"></span><input id="names" placeholder="Sam and Alex" autocomplete="off"></label>
+<label>Anyone or anything to leave out?<input id="out" placeholder="Jamie, work photos, the kids' faces" autocomplete="off"></label></div>
+<div><h2>Send me this</h2><div class="out" id="text"></div><button class="go" id="go">Copy this message</button><small id="hint">Then paste it to Claude. For a person, use their name so I can find them.</small></div></section>
 </div></section>
 
 
@@ -95,9 +95,9 @@ const strip=(k,i)=>`background-image:url(${P[k].still});background-position:${i*
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const pic=(k,c)=>calm?`<i class="${c}" role="img" aria-label="" style="display:block;aspect-ratio:9/16;border-radius:14px;background-size:400% 100%;${strip(k,1)}"></i>`:`<img class="${c}" src="${P[k].move}" alt="">`;
 const S=[
-{t:"Pick your template",m:"2 min",w:"Choose one of the ten above. If you can't decide, Counter suits a whole year, Postcards suits one trip and Months needs the fewest photos.",y:"The template decides which photos I look for.",i:[["Click a template to see what happens in it.","y"],["Copy the message and paste it into our chat.","y"]],s:`<div class="mk"><div class="q">Use template 1, Counter. It's about me and Sam.</div><div class="a">Good pick. I'll start looking.</div></div>`,c:"The page writes this for you"},
-{t:"Let me see your photos",m:"3 min",w:"On a Mac I can read your Photos app once you allow it. On Windows, or without a Mac, put your photos in a folder and tell me where it is.",y:"Your computer keeps your photos locked until you say yes. You can switch it off again after.",i:[["Open System Settings, then Privacy & Security, then Full Disk Access.","y"],["Switch on the app we're chatting in, then quit it and open it again.","y"],["I check I can see your library.","c"]],s:`<div class="mk"><b>Full Disk Access</b><div class="sw">The app you're using<i></i></div></div>`,c:"The switch to look for"},
-{t:"I find the footage",m:"5 min",w:"I look for the people you named, spread across the whole year, and skip dark or blurry shots. Photos in iCloud are brought down for you.",y:"If you've tagged people on your iPhone, I can search by name. If not, describe them or send me one photo.",i:[["I search by person, trip, month and what's in the picture.","c"],["I leave out anyone you asked me to.","c"],["I pick a full set for your template.","c"]],s:`<div class="mk"><b>Sam</b>, January to December<div class="sh" style="margin-top:9px">${[0,1,2,3].map(i=>`<i style="${strip(i==3?'frames':'months',i)}"></i>`).join('')}${[0,1,2,3].map(i=>`<i style="${strip('everyday',i)}"></i>`).join('')}</div></div>`,c:"A first pick from your year"},
+{t:"Pick your template",m:"2 min",w:"Choose one of the ten above. If you can't decide, Counter suits a whole year, Postcards suits one trip and Months needs the fewest photos.",y:"The template decides which photos I look for.",i:[["Click a template to see what happens in it.","y"],["Copy the message and paste it to Claude.","y"]],s:`<div class="mk"><div class="q">Use template 1, Counter. It's about me and Sam.</div><div class="a">Good pick. I'll start looking.</div></div>`,c:"The page writes this for you"},
+{t:"Let me see your photos",m:"3 min",w:"On a Mac I can read your Photos app once you allow it. On Windows, or without a Mac, put your photos in a folder and tell me where it is.",y:"Your computer keeps your photos locked until you say yes. You can switch it off again after.",i:[["Open System Settings, then Privacy & Security, then Full Disk Access.","y"],["Switch on the app you use Claude in, then quit it and open it again.","y"],["I check I can see your library.","c"]],s:`<div class="mk"><b>Full Disk Access</b><div class="sw">The app you're using<i></i></div></div>`,c:"The switch to look for"},
+{t:"I find the footage",m:"5 min",w:"I look for the people you named, spread across the whole year, and skip dark or blurry shots. Photos in iCloud are brought down for you.",y:"If you've tagged people on your iPhone, I can search by name. If not, describe them or send me one photo.",i:[["I search by person, trip, month and what's in the picture.","c"],["I leave out the people you named, then check by eye.","c"],["I pick a full set for your template.","c"]],s:`<div class="mk"><b>Sam</b>, January to December<div class="sh" style="margin-top:9px">${[0,1,2,3].map(i=>`<i style="${strip(i==3?'frames':'months',i)}"></i>`).join('')}${[0,1,2,3].map(i=>`<i style="${strip('everyday',i)}"></i>`).join('')}</div></div>`,c:"A first pick from your year"},
 {t:"You check my picks",m:"5 min",w:"I show you every photo and all the words that will be on screen, before the video is made.",y:"You know who's happy to be posted, and which photo is the good one.",i:[["I swap out anything odd or private.","c"],["Look through the photos and tell me what to change.","y"],["Say yes when you're happy.","y"]],s:`<div class="mk"><div class="sh">${[0,1,2,3].map(i=>`<i class="${i==1?'x':''}" style="${strip('frames',i)}"></i>`).join('')}</div><div class="q" style="margin-top:10px">Swap number 2, the rest are great.</div></div>`,c:"Tell me by number"},
 {t:"Get your video",m:"5 min",w:"I make the video, watch it back and give you the file, ready for Reels and TikTok.",y:"It comes without music, so you can add the song in Instagram, where it's licensed and people can find it.",i:[["I make the video and check it.","c"],["AirDrop it to your phone.","y"],["Add your song in Instagram or TikTok and post it.","y"]],s:`<div class="mk" style="display:grid;grid-template-columns:76px 1fr;gap:11px;align-items:center"><i style="display:block;aspect-ratio:9/16;border-radius:9px;background-size:400% 100%;${strip('counter',2)}"></i><div><b>Your video</b><br>Tall, full quality, ready to post</div></div>`,c:"Want a second one? Same photos, new template"}];
 let v=Math.max(0,V.findIndex(x=>x.k===ST.video)),step=Math.min(5,Math.max(1,ST.step||1))-1,open=step,who=0;
@@ -105,7 +105,7 @@ const W=["Just me","Me and someone","My family","My friends"];
 function show(){const x=V[v];
  $('show').innerHTML=pic(x.k,'big')+`<span class="tag e">Template ${v+1}</span><span class="tag">${x.l}</span><h3>${x.n}</h3><p>${x.d}</p><div class="mo">${x.m.map((c,i)=>`<div><i style="${strip(x.k,i)}"></i><span>${c}</span></div>`).join('')}</div><dl><dt>Needs</dt><dd>${x.need}</dd><dt>Best for</dt><dd>${x.best}</dd><dt>Song</dt><dd>${x.song}</dd></dl>`;
  document.querySelectorAll('.t').forEach((b,i)=>b.setAttribute('aria-pressed',i===v));$('placebox').hidden=x.k!=='postcards';say()}
-function say(){const x=V[v],n=$('names').value.trim(),o=$('out').value.trim(),p=$('place').value.trim(),end=s=>/[.!?]$/.test(s)?s:s+'.';
+function say(){const x=V[v];$('nl').textContent=who?'Their names, and yours, as they are in your Photos app':'Your name, as it is in your Photos app';const n=$('names').value.trim(),o=$('out').value.trim(),p=$('place').value.trim(),end=s=>/[.!?]$/.test(s)?s:s+'.';
  let t=`Make my 2026 wrap-up video. Use template ${v+1}, ${x.n}. `;
  t+=end(["It's just about me","It's about me and someone else","It's about my family","It's about me and my friends"][who]+(n?`: ${n}`:''));
  if(x.k==='postcards'&&p)t+=' '+end(`The trip is ${p}`);
@@ -121,8 +121,8 @@ document.querySelectorAll('.t').forEach((b,i)=>b.onclick=()=>{v=i;show()});
 $('go').onclick=async()=>{const t=$('text').textContent;let ok=false;
  try{if(typeof sendPrompt==='function'){sendPrompt(t);$('go').textContent='Sent';return}await navigator.clipboard.writeText(t);ok=true}catch(e){}
  if(!ok){const r=document.createRange();r.selectNodeContents($('text'));getSelection().removeAllRanges();getSelection().addRange(r);try{ok=document.execCommand('copy')}catch(e){}}
- $('go').textContent=ok?'Copied':'Copy this message';$('hint').textContent=ok?'Now paste it into our chat.':'The message is selected. Copy it, then paste it into our chat.';setTimeout(()=>$('go').textContent='Copy this message',2500)};
-if(step>0){document.body.classList.add('going');$('ch').textContent='Your template'};
+ $('go').textContent=ok?'Copied':'Copy this message';$('hint').textContent=ok?'Now paste it to Claude.':'The message is selected. Copy it, then paste it to Claude.';setTimeout(()=>$('go').textContent='Copy this message',2500)};
+if(step>0){document.body.classList.add('going');$('ch').textContent='Your template';$('lead').textContent=`Here's where we're up to: step ${step+1} of 5.`};
 if(ST.say){$('next').hidden=false;$('say').textContent=ST.say}
 chips();show();steps();
 }</script></body></html>

@@ -441,10 +441,14 @@ def choose(lib, a):
     if a.style == "postcards":
         if not (a.place or a.album or (a.after and a.before)):
             raise SystemExit("Postcards come from one trip. Add --place \"New Zealand\", --album \"Japan\", or --after and --before dates.")
-        mix = long if len(long) >= 10 else long + photos
+        views = items
+        if a.person:                                            # the person goes in front; the places behind don't need them in
+            views = [i for i in pool(lib, argparse.Namespace(**{**vars(a), "person": None, "together": False})) if all(any(same(q, n) for n in a.person) for q in i["people"])]
+        moving = [i for i in views if i["kind"] == "video" and (i["seconds"] or 99) >= 3]
+        mix = moving if len(moving) >= 10 else moving + [i for i in views if i["kind"] == "photo"]
         scenes = spread(mix, 24, "wide")
         parts = dict(strips=spread(scenes, 6, "wide"), scenes=scenes, calm=spread(scenes, 7, "wide"))
-        me = [i for i in long if i["people"] or i["faces"]] or long or photos
+        me = [i for i in long if i["people"] or i["faces"]] or long or photos or mix
         parts["you"] = sorted(me, key=lambda i: -worth(i, "wide"))[:1]
         plan["place"] = a.place or a.album or "THE TRIP"
     elif a.style == "months":

@@ -19,22 +19,29 @@ uv run recap.py guide
 
 It prints the path of one page: ten numbered templates that move, what happens in each, the five steps, and a message that writes itself as they choose. Show it before you ask anything:
 
-- **If you can publish an artifact** (Claude Code, the Claude app): publish that file as it is, as a private page, titled "Your 2026 wrap-up video", and give them the link. Never retype the page.
-- **Otherwise** (Codex, a plain terminal): run it with `--open`, which opens it in their browser.
+- **If you can publish an artifact** (Claude Code, the Claude app): publish that file as it is, as a private page, titled "Your 2026 wrap-up video", and give them the link. Never retype the page. If your tool wants an `index.html`, or only takes files from the folder you are in, make it there with `--work .` and serve it as `index.html`. Keep the link: later you update that same page.
+- **Otherwise** (Codex, a plain terminal, or publishing is refused): run it with `--open`, which opens it in their browser.
 
-Then say, in two or three lines: pick a template by number, tell me who it's about, tell me who to leave out. Offer to choose for them. If they already said which video they want, use it and skip to what's missing.
+Then say, in two or three lines: pick a template by number, tell me who it's about, tell me who to leave out. Offer to choose for them. If their message already names a template, they have seen the guide: don't show it again, just ask for what's missing.
 
 A number means that template: 1 counter, 2 wall, 3 postcards, 4 grid, 5 fill, 6 frames, 7 months, 8 everyday, 9 credits, 10 scrapbook.
 
 What you need to know:
 
-1. Which video? Offer your pick if they are unsure: **counter** for a whole year, **postcards** for one trip, **months** if they have few photos.
-2. Who is it about? Just them, them and someone, the whole family. Ask for the names as they appear in their Photos app.
-3. Anyone or anything to leave out? An ex, children's faces, a workplace, something not announced yet.
+1. Which video? For postcards, which trip: a place, an album or the dates. Offer your pick if they are unsure: **counter** for a whole year, **postcards** for one trip, **months** if they have few photos.
+2. Who is it about? Just them, them and someone, the whole family. Ask for the names as they appear in their Photos app, theirs too: "me" can't be searched.
+3. Anyone or anything to leave out? An ex, children's faces, a workplace, something not announced yet. Ask for a person's name ("my ex" can't be searched either), and look for them yourself in the sheet, because `--without` only catches tagged pictures.
 
 Skip any question they have already answered. Then get going.
 
-**Keep them in the picture.** When it's their turn, say the one thing to do and give them words they can reply with, like "Swap 4 and 12, the rest are good". At step 2 (allowing Photos) and step 4 (checking your picks), make the guide again and update the same page: `uv run recap.py guide --step 4 --video 3 --say "Look through the photos and tell me what to swap."` Only stock pictures go on that page. Never add the user's photos to it.
+**Keep them in the picture.** When it's their turn, say the one thing to do and give them words they can reply with, like "Swap 4 and 12, the rest are good". Update the same guide page twice, using the step numbers on the page:
+
+```bash
+uv run recap.py guide --step 2 --video 3 --say "Switch on Full Disk Access, then quit and reopen this app."   # only if Photos is blocked
+uv run recap.py guide --step 4 --video 3 --say "Look at the photos I sent in our chat, then tell me which numbers to swap."
+```
+
+Every picture on the sheet has its own number, so they can answer by number. Only stock pictures go on that page. Never add the user's photos to it.
 
 ## 2. Find the footage
 
